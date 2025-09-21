@@ -18,7 +18,9 @@ import HistoryTree from './HistoryTree';
 import TextEditor from './TextEditor';
 import ActionTimeline from './actionTimeline/ActionTimeline';
 import EntitiesEditor from './entityActionView/EntitiesEditor';
+import ForceDirectedGraph from './entityActionView/ForceDirectedGraph';
 import LocationsEditor from './locationView/LocationsEditor';
+import TokenUsageDisplay from '../components/TokenUsageDisplay';
 
 
 export default function VisualWritingInterface(props: { children?: React.ReactNode }) {
@@ -98,9 +100,11 @@ export default function VisualWritingInterface(props: { children?: React.ReactNo
         <div className='flex flex-col' style={{ position: 'relative' }}>
           <div style={{ width: '50vw', height: '100%', background: '#F3F4F6', borderLeft: '1px solid #DDDDDF', borderBottom: '1px solid #DDDDDF' }} ref={visualPanelRef}>
             {selectedTab === "entities" && <ReactFlowProvider><EntitiesEditor /></ReactFlowProvider>}
+            {selectedTab === "force-directed" && <ReactFlowProvider><ForceDirectedGraph /></ReactFlowProvider>}
             {selectedTab === "locations" && <ReactFlowProvider><LocationsEditor /></ReactFlowProvider>}
             <Tabs keyboardActivation='manual' onSelectionChange={setSelectedTabLogged as any} selectedKey={selectedTab} color='primary' variant='bordered' style={{ position: 'absolute', left: '50%', top: 10, transform: 'translate(-50%, 0)' }} classNames={{ tabList: 'bg-white', }}>
               <Tab key={"entities"} title={<span style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', fontSize: 15 }}><IoPersonCircle style={{ marginRight: 3, fontSize: 22 }} /> {t('interface.characters')} & {t('interface.actions')}</span>} />
+              <Tab key={"force-directed"} title={<span style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', fontSize: 15 }}><IoPersonCircle style={{ marginRight: 3, fontSize: 22 }} /> 力导向图</span>} />
               <Tab key={'locations'} title={<span style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', fontSize: 15 }}><FaLocationDot style={{ marginRight: 3, fontSize: 18 }} /> {t('interface.locations')}</span>} />
             </Tabs>            
 
@@ -164,6 +168,10 @@ export default function VisualWritingInterface(props: { children?: React.ReactNo
             </Tooltip>
 
           </div>}
+          {/* Token使用统计显示 */}
+          <div style={{ position: 'absolute', right: 20, bottom: 20 }}>
+            <TokenUsageDisplay />
+          </div>
         </div> 
       </div>
       {!isReadOnly && <HistoryTree />}

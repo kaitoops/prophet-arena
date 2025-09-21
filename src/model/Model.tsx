@@ -13,6 +13,7 @@ import { TextActionMatch, TextUtils } from './TextUtils';
 import { extractedEntitiesToNodeEntities } from './prompts/textExtractors/EntitiesExtractor';
 import { extractedLocationsToNodeLocations } from './prompts/textExtractors/LocationsExtractor';
 import { extractedActionsToEdgeActions } from './prompts/textExtractors/SentenceActionsExtractor';
+import ApiKeyStorage from '../utils/ApiKeyStorage';
 
 const hashSplitted = window.location.hash.split("?");
 const search = hashSplitted[hashSplitted.length-1]
@@ -21,13 +22,18 @@ const key = params.get('k');
 
 let openaiKey = ""
 if (!key) {
-    if ("VITE_OPENAI_API_KEY" in import.meta.env) {
+    // 首先尝试从 ApiKeyStorage 获取
+    const storageKey = ApiKeyStorage.getApiKey();
+    if (storageKey && ApiKeyStorage.validateApiKey(storageKey)) {
+        openaiKey = storageKey;
+        console.log('从ApiKeyStorage获取API密钥');
+    } else if ("VITE_OPENAI_API_KEY" in import.meta.env) {
         openaiKey = import.meta.env.VITE_OPENAI_API_KEY;
-    } /*else {
-        throw new Error("No key provided in the URL parameters");
-    }*/
+        console.log('从环境变量获取API密钥');
+    }
 } else {
     openaiKey = atob(key)
+    console.log('从URL参数获取API密钥');
 }
 
 // 使用硅基流动的API替换OpenAI API
@@ -295,8 +301,14 @@ export const useModelStore = create<ModelState & ModelAction>()((set, get) => ({
         set((state) => ({ isStale: isStale }));
     },
     setOpenAIKey: (key) => {
-        openai.apiKey = key;
-      },
+        // 更新全局 openai 实例的API密钥
+        if (key && key.trim() !== '') {
+            openai.apiKey = key;
+            console.log('已更新全局openai实例的API密钥，长度:', key.length);
+        } else {
+            console.warn('尝试设置空的API密钥');
+        }
+    },
     setIsReadOnly: (isReadOnly) => {
         set((state) => ({ isReadOnly: isReadOnly }));
     }

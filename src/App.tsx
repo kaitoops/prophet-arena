@@ -1,52 +1,30 @@
-import { NextUIProvider } from '@nextui-org/react';
-import { StrictMode } from 'react';
-import { RouterProvider, createHashRouter } from 'react-router-dom';
-import BaselineInterface from './study/BaselineInterface';
-import StudyInterface from './study/StudyInterface';
-import { useStudyStore } from './study/StudyModel';
+import { useEffect } from 'react';
 import Launcher from './view/Launcher';
-import VisualWritingInterface from './view/VisualWritingInterface';
-
-
+import { apiKeySyncManager } from './utils/ApiKeySyncManager';
 
 function App() {
-
-  const router = createHashRouter([
-    {
-      path: 'free-form',
-      loader: () => {
-        useStudyStore.getState().setIsDataSaved(false);
-        return null;
-      },
-      element: <VisualWritingInterface />
-    },
-    {
-      path: 'study',
-      element: <StudyInterface />
-    },
-    {
-      path: 'baseline',
-      element: <BaselineInterface />
-    },
-    {
-      path: '/',
-      element: <Launcher />
-    }
-  ],
-  /*{
-    basename: import.meta.env.BASE_URL
-  }*/
-);
+  // 初始化API密钥同步管理器
+  useEffect(() => {
+    apiKeySyncManager.initialize();
+    
+    // 清理函数
+    return () => {
+      apiKeySyncManager.cleanup();
+    };
+  }, []);
 
   return (
-    <>
-      <StrictMode>
-        <NextUIProvider>
-        <RouterProvider router={router} />
-        </NextUIProvider>
-      </StrictMode>
-    </>
-  )
+    <div style={{ 
+      minHeight: '100vh',
+      width: '100%',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'flex-start',
+    }}>
+      <Launcher />
+    </div>
+  );
 }
 
-export default App
+export default App;

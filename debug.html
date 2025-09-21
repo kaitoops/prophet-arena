@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Test</title>
+</head>
+<body>
+    <h1>Debug Test</h1>
+    <button onclick="testApp()">Test App</button>
+    <div id="result"></div>
+
+    <script>
+        async function testApp() {
+            try {
+                const response = await fetch('http://localhost:5174/');
+                const html = await response.text();
+                document.getElementById('result').innerHTML = '<pre>' + html.substring(0, 500) + '...</pre>';
+                
+                // 检查是否有JavaScript错误
+                const scriptTest = `
+                    const originalConsoleError = console.error;
+                    const errors = [];
+                    console.error = function(...args) {
+                        errors.push(args);
+                        originalConsoleError.apply(console, args);
+                    };
+                    
+                    // 这里可以添加更多的错误检测逻辑
+                `;
+                
+                document.getElementById('result').innerHTML += '<p>App loaded successfully. Check browser console for errors.</p>';
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<p>Error: ' + error.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>

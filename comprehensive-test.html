@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Comprehensive Test</title>
+    <style>
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>Comprehensive Application Test</h1>
+    
+    <button onclick="runAllTests()">Run All Tests</button>
+    
+    <div id="test-results"></div>
+
+    <script>
+        async function runAllTests() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '';
+            
+            // Test 1: Basic connectivity
+            try {
+                const response = await fetch('http://localhost:5173/');
+                const html = await response.text();
+                
+                addResult('Test 1: Basic connectivity', response.ok && response.status === 200, 
+                         `Status: ${response.status}, Content length: ${html.length}`);
+                
+                // Test 2: Check for expected content
+                const hasTitle = html.includes('Prophet Arena') || html.includes('<title>');
+                addResult('Test 2: Expected content', hasTitle, 
+                         `Has title: ${hasTitle}`);
+                
+                // Test 3: Check for root element
+                const hasRoot = html.includes('id="root"');
+                addResult('Test 3: Root element', hasRoot, 
+                         `Has root div: ${hasRoot}`);
+                
+                // Test 4: Check for script tags
+                const hasScripts = html.includes('<script') && html.includes('/src/main.tsx');
+                addResult('Test 4: Script loading', hasScripts, 
+                         `Has main script: ${hasScripts}`);
+                
+            } catch (error) {
+                addResult('Test 1: Basic connectivity', false, 
+                         `Error: ${error.message}`);
+            }
+            
+            // Test 5: Check main.tsx
+            try {
+                const mainResponse = await fetch('http://localhost:5173/src/main.tsx');
+                const mainContent = await mainResponse.text();
+                
+                const hasReact = mainContent.includes('react') || mainContent.includes('ReactDOM');
+                addResult('Test 5: Main script content', mainResponse.ok, 
+                         `Status: ${mainResponse.status}, Has React: ${hasReact}`);
+            } catch (error) {
+                addResult('Test 5: Main script content', false, 
+                         `Error: ${error.message}`);
+            }
+            
+            // Test 6: Check App.tsx
+            try {
+                const appResponse = await fetch('http://localhost:5173/src/App.tsx');
+                const appContent = await appResponse.text();
+                
+                const hasApp = appContent.includes('function App') || appContent.includes('export default App');
+                addResult('Test 6: App component', appResponse.ok, 
+                         `Status: ${appResponse.status}, Has App: ${hasApp}`);
+            } catch (error) {
+                addResult('Test 6: App component', false, 
+                         `Error: ${error.message}`);
+            }
+        }
+        
+        function addResult(testName, success, details) {
+            const resultsDiv = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${success ? 'success' : 'error'}`;
+            resultDiv.innerHTML = `<strong>${testName}</strong>: ${success ? 'PASS' : 'FAIL'}<br><small>${details}</small>`;
+            resultsDiv.appendChild(resultDiv);
+        }
+    </script>
+</body>
+</html>

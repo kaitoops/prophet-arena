@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Port Test</title>
+</head>
+<body>
+    <h1>Port Test</h1>
+    <p>Testing if the application is running on port 5173...</p>
+    <button onclick="testPort5173()">Test Port 5173</button>
+    <div id="result"></div>
+
+    <script>
+        async function testPort5173() {
+            try {
+                const response = await fetch('http://localhost:5173/');
+                if (response.ok) {
+                    const html = await response.text();
+                    if (html.includes('Prophet Arena') || html.includes('Launcher')) {
+                        document.getElementById('result').innerHTML = '<p style="color: green;">✅ Success! Application is running on port 5173</p>';
+                    } else {
+                        document.getElementById('result').innerHTML = '<p style="color: orange;">⚠️ Application is running but content may be different</p>';
+                    }
+                } else {
+                    document.getElementById('result').innerHTML = '<p style="color: red;">❌ Failed to access application on port 5173</p>';
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<p style="color: red;">❌ Error: ' + error.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>

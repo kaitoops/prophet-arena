@@ -108,7 +108,10 @@ export default function Launcher() {
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
-      padding: '20px 0'
+      justifyContent: 'flex-start',
+      padding: '20px 0',
+      overflowY: 'auto',
+      boxSizing: 'border-box'
     }}>
       {/* 头部导航 */}
       <div style={{position: 'absolute', top: 20, right: 20}}>

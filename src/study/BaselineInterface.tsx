@@ -10,6 +10,7 @@ import { Editable, Slate, withReact } from "slate-react";
 import { useTranslation } from 'react-i18next';
 import { openai, useModelStore } from "../model/Model";
 import { useStudyStore } from "./StudyModel";
+import ApiKeyStorage from '../utils/ApiKeyStorage';
 
 export interface MessageGPT {
   role: "user" | "assistant" | "system",
@@ -22,6 +23,36 @@ export default function BaselineInterface(props: { children?: React.ReactNode })
   const [gptMessages, setGptMessages] = useState<MessageGPT[]>([
   ]);
   const messageDivRef = React.createRef<HTMLDivElement>();
+  
+  // API密钥自动恢复机制
+  useEffect(() => {
+    // 组件加载时自动检查API密钥
+    const checkAndUpdateApiKey = () => {
+      const savedApiKey = ApiKeyStorage.getApiKey();
+      if (savedApiKey && ApiKeyStorage.validateApiKey(savedApiKey)) {
+        // 更新全局openai实例
+        useModelStore.getState().setOpenAIKey(savedApiKey);
+        console.log('BaselineInterface: 已自动恢复API密钥');
+      }
+    };
+    
+    checkAndUpdateApiKey();
+    
+    // 添加storage事件监听，当其他地方更新API密钥时自动同步
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'vsw_encrypted_api_key') {
+        console.log('BaselineInterface: 检测到API密钥更新，重新加载');
+        checkAndUpdateApiKey();
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    
+    // 清理函数
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
 
   const editor = useMemo(() => {
     const instance = withReact(withHistory(createEditor()))
