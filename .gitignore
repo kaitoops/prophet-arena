@@ -19,13 +19,4 @@ dist/
 id_rsa
 id_rsa.pub
 *.pub
-
-# 忽略编辑器配置文件
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# 忽略操作系统文件
-.DS_Store
-Thumbs.db
+SSHFILE/
